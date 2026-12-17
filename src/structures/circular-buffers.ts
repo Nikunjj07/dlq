@@ -52,6 +52,10 @@ class CircularBuffer <T> {
         return this.buffer[this.head];  
     }
 
+    getSize(){
+        return this.size;
+    }
+
     isFull(){
         return this.size === this.capacity;
     }
@@ -67,3 +71,5 @@ class CircularBuffer <T> {
         this.buffer.fill(undefined);
     }
 }
+
+export { CircularBuffer };
