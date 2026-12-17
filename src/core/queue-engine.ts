@@ -49,9 +49,6 @@ class QueueEngine {
         if(!workerId){
             throw new Error("Invalid Worker.");
         }
-        if(this.readyQueue.isEmpty()){
-            return undefined;
-        }
         const value = this.readyQueue.peek();
         if(!value){
             return undefined;
@@ -60,6 +57,7 @@ class QueueEngine {
         const claimTime = Date.now();
         const deliveryMessage : DeliveryMessage = {
             ...value,
+            attemptCount : value.attemptCount + 1,
             deliveryId: deliveryId,
             assignedTo: workerId,
             claimTime: claimTime,
