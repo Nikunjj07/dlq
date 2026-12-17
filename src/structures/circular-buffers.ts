@@ -29,7 +29,7 @@ class CircularBuffer <T> {
 
         const item = this.buffer[this.head];
         this.buffer[this.head] = undefined;
-        this.head = (this.head + 1) % this.capacity;
+        this.head = (this.head + 1) % this.capacity; //pointer wrap
         this.size--;
         return item;
         
