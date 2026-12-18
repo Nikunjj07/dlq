@@ -1,6 +1,6 @@
 import { CircularBuffer } from "../structures/circular-buffers";
 import { BrokerMessage, DeliveryMessage, Message } from "../types/message";
-import { QueueConfig } from "../types/queue";
+import { QueueConfig, QueueStats } from "../types/queue";
 
 class QueueEngine {
     private readonly config: QueueConfig;
@@ -66,6 +66,41 @@ class QueueEngine {
         this.readyQueue.dequeue();
         this.inFlightMessage.set(deliveryId, deliveryMessage);
         return deliveryMessage;
+    }
+
+    ack(workerId: string, deliveryId: string) : boolean{
+        const delivery = this.inFlightMessage.get(deliveryId);
+        
+        if(!delivery || delivery.assignedTo !== workerId){
+            return false;
+        }
+        this.inFlightMessage.delete(deliveryId);
+        this.activeMessage.delete(delivery.id);
+        
+        return true;
+    }
+
+    nack(deliveryId: string, workerId: string, reason?: string):boolean{
+        const delivery = this.inFlightMessage.get(deliveryId);
+        if(!delivery || delivery.assignedTo !== workerId){
+            return false;
+        }
+        this.inFlightMessage.delete(deliveryId);
+        this.activeMessage.delete(delivery.id); //update later for DLQ
+        return true;
+
+    }
+
+    getStats() : QueueStats{ //update later for more info
+        const result = {
+            name:this.config.name,
+            capacity: this.config.capacity,
+            readyCount: this.getReadyCount(),
+            inFlightCount: this.getInFlightCount(),
+            totalCount: this.getTotalCount(),
+            remainingCapacity: this.getRemainingCapacity()
+        }
+        return result;
     }
 
     getReadyCount() : number {
