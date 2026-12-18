@@ -2,7 +2,7 @@ import { CircularBuffer } from "../structures/circular-buffers";
 import { BrokerMessage, DeliveryMessage, Message } from "../types/message";
 import { QueueConfig, QueueStats } from "../types/queue";
 
-class QueueEngine {
+export class QueueEngine {
     private readonly config: QueueConfig;
     private readonly readyQueue: CircularBuffer<BrokerMessage>;
     private readonly inFlightMessage: Map<string, DeliveryMessage>
