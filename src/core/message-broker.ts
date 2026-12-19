@@ -59,5 +59,4 @@ class MessageBroker{
         const queueInstance = this.queues.get(name);
         return queueInstance;
     }
-
 }
