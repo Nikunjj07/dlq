@@ -1,4 +1,5 @@
 import { BrokerConfig } from "../types/broker";
+import { DeliveryMessage, Message } from "../types/message";
 import { QueueConfig, QueueStats } from "../types/queue";
 import { QueueEngine } from "./queue-engine";
 class MessageBroker{
@@ -37,6 +38,58 @@ class MessageBroker{
         return this.queues.delete(queueName);
     }
 
+    publish(
+        queueName: string,
+        message: Message
+    ): boolean {
+        const queueInstance = this.queues.get(queueName);
+        if(!queueInstance || !message){
+            return false;
+        }
+        if(this.getTotalMessageCount()>=this.brokerConfig.maxMessages){
+            return false;
+        }
+
+        const result = queueInstance.enqueue(message);
+        return result;
+    }
+
+    claim(queueName: string, workerId: string) : DeliveryMessage | undefined{
+        const queueInstance = this.queues.get(queueName);
+        if(!queueInstance || !workerId){
+            return undefined;
+        }
+        const result = queueInstance.claim(workerId);
+        return result;
+    }
+
+    ack(
+        queueName: string,
+        workerId: string,
+        deliveryId: string
+    ): boolean{
+        const queueInstance = this.queues.get(queueName);
+        if(!queueInstance || !workerId || !deliveryId){
+            return false;
+        }
+        const result = queueInstance.ack(workerId, deliveryId);
+        return result;
+    }
+
+    nack(
+        queueName: string,
+        workerId: string,
+        deliveryId: string,
+        reason?:string
+    ): boolean{
+        const queueInstance = this.queues.get(queueName);
+        if(!queueInstance || !workerId || !deliveryId){
+            return false;
+        }
+        const result = queueInstance.nack(deliveryId, workerId, reason);
+        return result;
+    }
+
     hasQueue(name: string):boolean{
         return this.queues.has(name);
     }
@@ -58,5 +111,13 @@ class MessageBroker{
     getQueue(name:string):QueueEngine|undefined{
         const queueInstance = this.queues.get(name);
         return queueInstance;
+    }
+
+    getTotalMessageCount():number{
+        let count = 0;
+        for( const queue of this.queues.values()){
+            count += queue.getTotalCount();
+        }
+        return count;
     }
 }
