@@ -1,5 +1,5 @@
 import { BrokerConfig } from "../types/broker";
-import { QueueConfig } from "../types/queue";
+import { QueueConfig, QueueStats } from "../types/queue";
 import { QueueEngine } from "./queue-engine";
 class MessageBroker{
     private readonly brokerConfig : BrokerConfig;
@@ -35,6 +35,29 @@ class MessageBroker{
         }
         
         return this.queues.delete(queueName);
+    }
+
+    hasQueue(name: string):boolean{
+        return this.queues.has(name);
+    }
+
+    listQueues():string[]{
+        return Array.from(this.queues.keys());
+    }
+
+    getQueueCount():number{
+        return this.queues.size;
+    }
+
+    getQueueStats(name:string): QueueStats | undefined{
+        const queueInstance = this.queues.get(name);
+        if(!queueInstance){return undefined};
+        return queueInstance.getStats();
+    }
+
+    getQueue(name:string):QueueEngine|undefined{
+        const queueInstance = this.queues.get(name);
+        return queueInstance;
     }
 
 }
