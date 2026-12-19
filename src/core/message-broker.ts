@@ -1,4 +1,4 @@
-import { BrokerConfig } from "../types/broker";
+import { BrokerConfig, BrokerStats } from "../types/broker";
 import { DeliveryMessage, Message } from "../types/message";
 import { QueueConfig, QueueStats } from "../types/queue";
 import { QueueEngine } from "./queue-engine";
@@ -111,6 +111,43 @@ class MessageBroker{
     getQueue(name:string):QueueEngine|undefined{
         const queueInstance = this.queues.get(name);
         return queueInstance;
+    }
+
+    getStats(): BrokerStats{
+        let totalReadyMessages = 0;
+        let totalInFlightMessages = 0;
+
+        const queues : QueueStats[] = []
+
+        for (const queue of this.queues.values()){
+            totalReadyMessages += queue.getReadyCount();
+            totalInFlightMessages += queue.getInFlightCount();
+
+            queues.push(queue.getStats());
+        }
+
+
+        const totalActiveMessages = totalInFlightMessages + totalReadyMessages;
+
+        const result = {
+            totalQueues: this.queues.size,
+            maxQueues: this.brokerConfig.maxQueues,
+            totalReadyMessages,
+            totalInFlightMessages,
+            totalActiveMessages,
+            maxMessages: this.brokerConfig.maxMessages,
+            remainingCapacity: this.getRemainingCapacity(),
+            queues
+        }
+        return result;
+    }
+
+    getRemainingCapacity(): number {
+
+    }
+
+    isFull(): boolean {
+
     }
 
     getTotalMessageCount():number{
