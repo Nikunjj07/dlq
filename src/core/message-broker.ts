@@ -143,11 +143,11 @@ class MessageBroker{
     }
 
     getRemainingCapacity(): number {
-
+        return this.brokerConfig.maxMessages - this.getTotalMessageCount();
     }
 
     isFull(): boolean {
-
+        return this.getRemainingCapacity() <= 0
     }
 
     getTotalMessageCount():number{
