@@ -2,7 +2,7 @@ import { BrokerConfig, BrokerStats } from "../types/broker";
 import { DeliveryMessage, Message } from "../types/message";
 import { QueueConfig, QueueStats } from "../types/queue";
 import { QueueEngine } from "./queue-engine";
-class MessageBroker{
+export class MessageBroker{
     private readonly brokerConfig : BrokerConfig;
     private readonly queues : Map<string, QueueEngine>;
 
